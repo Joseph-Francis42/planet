@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cosmic Directory - Solar System Planet Database</title>
+  
+  <!-- Embedded Styling for Single-File Convenience -->
+  <style>
+    /* Import Modern Typography */
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    /* CSS Custom Variables for Theme */
+    :root {
+      --bg-dark: #050409;
+      --bg-space: radial-gradient(circle at 50% 50%, #110d29 0%, #060510 70%, #020205 100%);
+      --panel-bg: rgba(18, 16, 35, 0.45);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --panel-border-hover: rgba(108, 92, 231, 0.4);
+      
+      --primary: #6c5ce7;
+      --primary-glow: rgba(108, 92, 231, 0.35);
+      --secondary: #00f2fe;
+      --secondary-glow: rgba(0, 242, 254, 0.25);
+      --accent: #fd79a8;
+      
+      --text-main: #f3f3f7;
+      --text-muted: #9fa4bc;
+      --text-bright: #ffffff;
+      
+      /* Planet Color Codes */
+      --color-mercury: #9e9e9e;
+      --color-venus: #e5b060;
+      --color-earth: #3a86ff;
+      --color-mars: #ff0055;
+      --color-jupiter: #ff9f43;
+      --color-saturn: #f5cd79;
+      --color-uranus: #3dc1d3;
+      --color-neptune: #54a0ff;
+
+      /* Transitions */
+      --transition-fast: 0.2s ease;
+      --transition-normal: 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --transition-slow: 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Global Reset */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-space);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Animated Stars Background overlay */
+    .stars-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background-image: 
+        radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+        radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+        radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+      background-size: 550px 550px, 350px 350px, 250px 250px;
+      background-position: 0 0, 40px 60px, 130px 270px;
+      opacity: 0.25;
+      animation: backgroundMove 180s linear infinite;
+    }
+
+    @keyframes backgroundMove {
+      from { background-position: 0 0, 40px 60px, 130px 270px; }
+      to { background-position: 550px 550px, 390px 410px, 380px 870px; }
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(108, 92, 231, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(108, 92, 231, 0.6);
+    }
+
+    /* Layout Containers */
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    /* Header design */
+    header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      position: relative;
+    }
+
+    .header-logo {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      animation: pulseLogo 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.3)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 20px rgba(108, 92, 231, 0.6)); }
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      background: linear-gradient(135deg, #ffffff 20%, var(--secondary) 60%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 2px 10px rgba(0, 242, 254, 0.1));
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      font-weight: 300;
+      letter-spacing: 1.5px;
+    }
+
+    /* Control Panel */
+    .control-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      transition: border-color var(--transition-normal);
+    }
+
+    .control-panel:hover {
+      border-color: rgba(108, 92, 231, 0.2);
+    }
+
+    /* Search bar */
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 300px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 1.1rem;
+      transition: color var(--transition-fast);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.8rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all var(--transition-fast);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 15px var(--primary-glow);
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .search-input:focus + .search-icon {
+      color: var(--secondary);
+    }
+
+    /* Filter pills */
+    .filter-wrapper {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--panel-border);
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-btn:hover {
+      color: var(--text-bright);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: var(--text-bright);
+      border-color: var(--primary);
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    /* Counter */
+    .results-counter {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .results-counter span {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Content Layout Split Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      transition: grid-template-columns var(--transition-slow);
+    }
+
+    .content-grid.has-active-detail {
+      grid-template-columns: 1.4fr 1fr;
+    }
+
+    @media (max-width: 1024px) {
+      .content-grid.has-active-detail {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Glassmorphism Table Design */
+    .table-container {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      transition: border-color var(--transition-normal);
+      height: fit-content;
+    }
+
+    .table-container:hover {
+      border-color: rgba(108, 92, 231, 0.15);
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    /* Table Header Styles */
+    th {
+      background: rgba(20, 18, 42, 0.7);
+      padding: 1.2rem 1.5rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--panel-border);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    th.sortable {
+      cursor: pointer;
+      position: relative;
+      transition: all var(--transition-fast);
+    }
+
+    th.sortable:hover {
+      color: var(--text-bright);
+      background: rgba(30, 27, 60, 0.8);
+    }
+
+    th.sortable::after {
+      content: '↕';
+      display: inline-block;
+      margin-left: 6px;
+      opacity: 0.25;
+      font-size: 0.75rem;
+      transition: all var(--transition-fast);
+    }
+
+    th.sort-asc::after {
+      content: '▲';
+      opacity: 1;
+      color: var(--secondary);
+    }
+
+    th.sort-desc::after {
+      content: '▼';
+      opacity: 1;
+      color: var(--secondary);
+    }
+
+    /* Table Body Styles */
+    td {
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    tr {
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    tbody tr.active-row {
+      background-color: rgba(108, 92, 231, 0.12);
+      border-left: 3px solid var(--secondary);
+    }
+
+    tbody tr.active-row td {
+      color: var(--text-bright);
+    }
+
+    tbody tr:hover td {
+      color: var(--text-bright);
+    }
+
+    /* Custom visual styles for Table columns */
+    .planet-cell {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-weight: 600;
+    }
+
+    /* Animated CSS Planet Mini-Sphere */
+    .planet-mini-sphere {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      position: relative;
+      box-shadow: inset -6px -6px 10px rgba(0,0,0,0.8),
+                  0 0 10px var(--planet-glow, rgba(255,255,255,0.2));
+      background: var(--planet-color, #fff);
+      display: inline-block;
+      flex-shrink: 0;
+      transition: transform var(--transition-normal);
+    }
+
+    /* Mini Saturn Ring overlay */
+    .planet-mini-sphere.has-ring::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 42px;
+      height: 8px;
+      background: rgba(245, 205, 121, 0.4);
+      border: 1px solid rgba(245, 205, 121, 0.6);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(-15deg);
+      box-shadow: 0 0 4px rgba(245, 205, 121, 0.3);
+    }
+
+    tr:hover .planet-mini-sphere {
+      transform: scale(1.18) rotate(15deg);
+    }
+
+    /* Planet Type Badges */
+    .type-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .type-terrestrial {
+      background: rgba(255, 0, 85, 0.1);
+      color: #ff527b;
+      border: 1px solid rgba(255, 0, 85, 0.2);
+    }
+
+    .type-gas-giant {
+      background: rgba(255, 159, 67, 0.1);
+      color: #ffb167;
+      border: 1px solid rgba(255, 159, 67, 0.2);
+    }
+
+    .type-ice-giant {
+      background: rgba(61, 193, 211, 0.1);
+      color: #00ecf6;
+      border: 1px solid rgba(61, 193, 211, 0.2);
+    }
+
+    /* Action button in table */
+    .view-details-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--panel-border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .view-details-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--text-bright);
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    /* Side details card panel */
+    .detail-card-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 2.2rem;
+      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+      display: none;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      align-self: start;
+      animation: slideInRight var(--transition-normal);
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .detail-card-panel.active {
+      display: flex;
+    }
+
+    .close-detail-btn {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--panel-border);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+      z-index: 10;
+    }
+
+    .close-detail-btn:hover {
+      background: rgba(255, 0, 85, 0.15);
+      border-color: rgba(255, 0, 85, 0.3);
+      color: #ff527b;
+      transform: rotate(90deg);
+    }
+
+    /* 3D CSS Planet Globe */
+    .detail-planet-preview {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1rem 0 2rem 0;
+      position: relative;
+    }
+
+    .globe-3d {
+      width: 110px;
+      height: 110px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .globe-texture {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--planet-color, #fff);
+      box-shadow: inset -15px -15px 35px rgba(0,0,0,0.9),
+                  inset 5px 5px 15px rgba(255,255,255,0.4),
+                  0 0 35px var(--planet-glow, rgba(255,255,255,0.25));
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* Subtle planet surface bands animation */
+    .globe-texture::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -20%;
+      width: 140%;
+      height: 140%;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.03),
+        rgba(255, 255, 255, 0.03) 15px,
+        rgba(0, 0, 0, 0.08) 15px,
+        rgba(0, 0, 0, 0.08) 30px
+      );
+      opacity: 0.45;
+      animation: rotateTexture 25s linear infinite;
+      z-index: -1;
+    }
+
+    /* Saturn ring detail view */
+    .globe-3d.has-ring::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 190px;
+      height: 24px;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(245, 205, 121, 0.85) 50%, rgba(245, 205, 121, 0.35) 60%, transparent 68%);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotateX(75deg) rotateY(-15deg);
+      z-index: 3;
+      pointer-events: none;
+      box-shadow: 0 0 10px rgba(245, 205, 121, 0.2);
+    }
+
+    /* Uranus vertical ring */
+    .globe-3d.has-vertical-ring::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 170px;
+      height: 12px;
+      background: radial-gradient(ellipse at center, transparent 42%, rgba(61, 193, 211, 0.75) 52%, transparent 65%);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotateX(80deg) rotateY(85deg);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    @keyframes rotateTexture {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .globe-aura {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--planet-glow, rgba(108, 92, 231, 0.15)) 0%, transparent 70%);
+      z-index: 1;
+      animation: pulseAura 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseAura {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Details Panel Content */
+    .detail-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-planet-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .detail-planet-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-desc {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Grid of quick comparisons */
+    .detail-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-stat-item {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+
+    .stat-value span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 2px;
+    }
+
+    /* Comparison meter scales */
+    .comparison-container {
+      margin-top: 1rem;
+      padding: 1.2rem;
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .comparison-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 1rem;
+      color: var(--secondary);
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .comparison-row {
+      margin-bottom: 0.8rem;
+    }
+
+    .comparison-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .comparison-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .comparison-name {
+      color: var(--text-main);
+    }
+
+    .comparison-num {
+      font-weight: 600;
+    }
+
+    .comparison-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .comparison-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 3px;
+      width: 0;
+      transition: width 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Footer Section */
+    footer {
+      text-align: center;
+      padding: 3rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      margin-top: 4rem;
+    }
+
+    footer a {
+      color: var(--secondary);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    footer a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* No results state */
+    .no-results {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .no-results-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* Mobile Adaptations */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2.3rem;
+      }
+      
+      .control-panel {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .filter-wrapper {
+        justify-content: center;
+      }
+      
+      .table-container {
+        border-radius: 12px;
+      }
+      
+      td, th {
+        padding: 0.8rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars-overlay"></div>
+
+  <div class="app-container">
+    <header>
+      <div class="header-logo">🪐</div>
+      <div class="title-container">
+        <h1>Cosmic Directory</h1>
+      </div>
+      <p class="subtitle">An Interactive Database of Our Solar System's Planets</p>
+    </header>
+
+    <!-- Controls Panel -->
+    <div class="control-panel">
+      <!-- Search Input -->
+      <div class="search-wrapper">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search planet by name..." autocomplete="off">
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <!-- Filters Pill Buttons -->
+      <div class="filter-wrapper">
+        <button class="filter-btn active" data-filter="all">All Planets</button>
+        <button class="filter-btn" data-filter="terrestrial">Terrestrial</button>
+        <button class="filter-btn" data-filter="gas-giant">Gas Giants</button>
+        <button class="filter-btn" data-filter="ice-giant">Ice Giants</button>
+      </div>
+
+      <!-- Result Count Counter -->
+      <div class="results-counter">
+        Showing <span id="visibleCount">8</span> of <span>8</span> Planets
+      </div>
+    </div>
+
+    <!-- Content Grid (Table + Sidebar details) -->
+    <div class="content-grid" id="contentGrid">
+      
+      <!-- Table Container -->
+      <div class="table-container">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name">Planet</th>
+                <th class="sortable" data-sort="type">Type</th>
+                <th class="sortable" data-sort="distance">Distance <span>(AU)</span></th>
+                <th class="sortable" data-sort="diameter">Diameter <span>(km)</span></th>
+                <th class="sortable" data-sort="mass">Mass <span>(Earths)</span></th>
+                <th class="sortable" data-sort="moons">Moons</th>
+                <th class="sortable" data-sort="temp">Avg Temp <span>(°C)</span></th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="planetTableBody">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- No Results Fallback -->
+        <div class="no-results" id="noResults">
+          <div class="no-results-icon">🛸</div>
+          <h3>No planets match your search</h3>
+          <p>Try refining your spelling or clearing the active type filter.</p>
+        </div>
+      </div>
+
+      <!-- Detail Card Panel (Sliding Sidebar) -->
+      <aside class="detail-card-panel" id="detailCardPanel">
+        <button class="close-detail-btn" id="closeDetailBtn" title="Close Panel">✕</button>
+        
+        <!-- 3D Planet Globe Component -->
+        <div class="detail-planet-preview">
+          <div class="globe-aura" id="globeAura"></div>
+          <div class="globe-3d" id="globe3D">
+            <div class="globe-texture" id="globeTexture"></div>
+          </div>
+        </div>
+
+        <div class="detail-header">
+          <h2 class="detail-planet-title" id="detailTitle">Earth</h2>
+          <span class="type-badge" id="detailTypeBadge">Terrestrial</span>
+        </div>
+
+        <p class="detail-desc" id="detailDesc">Our home planet is the only place we know of so far that’s inhabited by living things.</p>
+
+        <!-- Stats Grid -->
+        <div class="detail-stats-grid">
+          <div class="detail-stat-item">
+            <div class="stat-label">Length of Day</div>
+            <div class="stat-value" id="detailDay">24<span>h</span></div>
+          </div>
+          <div class="detail-stat-item">
+            <div class="stat-label">Length of Year</div>
+            <div class="stat-value" id="detailYear">365.2<span>d</span></div>
+          </div>
+        </div>
+
+        <!-- Earth Comparators -->
+        <div class="comparison-container">
+          <h3 class="comparison-title">Comparison to Earth</h3>
+          
+          <div class="comparison-row">
+            <div class="comparison-info">
+              <span class="comparison-name">Mass</span>
+              <span class="comparison-num" id="compMassVal">1.0x</span>
+            </div>
+            <div class="comparison-bar-bg">
+              <div class="comparison-bar-fill" id="compMassBar"></div>
+            </div>
+          </div>
+
+          <div class="comparison-row">
+            <div class="comparison-info">
+              <span class="comparison-name">Diameter</span>
+              <span class="comparison-num" id="compDiaVal">1.0x</span>
+            </div>
+            <div class="comparison-bar-bg">
+              <div class="comparison-bar-fill" id="compDiaBar"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <footer>
+      <p>Data gathered from planetary observations. Created in Cosmic Dashboard Style.</p>
+    </footer>
+  </div>
+
+  <!-- Dynamic Logic & Data -->
+  <script>
+    // Embedded Planet Database
+    const planetsData = [
+      {
+        id: "mercury",
+        name: "Mercury",
+        type: "terrestrial",
+        typeDisplay: "Terrestrial",
+        distance: 0.39,
+        diameter: 4879,
+        mass: 0.055,
+        moons: 0,
+        temp: 167,
+        dayLength: "1407.6 hours",
+        yearLength: "88 days",
+        color: "var(--color-mercury)",
+        glow: "rgba(138, 141, 143, 0.4)",
+        hasRing: false,
+        ringType: "",
+        desc: "The smallest planet in our solar system and closest to the Sun, Mercury is only slightly larger than Earth's Moon. It features an extremely thin atmosphere and wide temperature extremes."
+      },
+      {
+        id: "venus",
+        name: "Venus",
+        type: "terrestrial",
+        typeDisplay: "Terrestrial",
+        distance: 0.72,
+        diameter: 12104,
+        mass: 0.815,
+        moons: 0,
+        temp: 464,
+        dayLength: "5832.5 hours",
+        yearLength: "224.7 days",
+        color: "var(--color-venus)",
+        glow: "rgba(229, 176, 96, 0.4)",
+        hasRing: false,
+        ringType: "",
+        desc: "Venus spins slowly in the opposite direction from most planets. A thick atmosphere traps heat in a runaway greenhouse effect, making it the hottest planet in our solar system."
+      },
+      {
+        id: "earth",
+        name: "Earth",
+        type: "terrestrial",
+        typeDisplay: "Terrestrial",
+        distance: 1.00,
+        diameter: 12742,
+        mass: 1.000,
+        moons: 1,
+        temp: 15,
+        dayLength: "24 hours",
+        yearLength: "365.2 days",
+        color: "var(--color-earth)",
+        glow: "rgba(58, 134, 255, 0.4)",
+        hasRing: false,
+        ringType: "",
+        desc: "Our home planet is the only place we know of so far that’s inhabited by living things. It's also the only planet in our solar system with liquid water on the surface."
+      },
+      {
+        id: "mars",
+        name: "Mars",
+        type: "terrestrial",
+        typeDisplay: "Terrestrial",
+        distance: 1.52,
+        diameter: 6779,
+        mass: 0.107,
+        moons: 2,
+        temp: -65,
+        dayLength: "24.6 hours",
+        yearLength: "687 days",
+        color: "var(--color-mars)",
+        glow: "rgba(255, 0, 85, 0.4)",
+        hasRing: false,
+        ringType: "",
+        desc: "Mars is a dusty, cold, desert world with a very thin atmosphere. There is strong evidence Mars was—billions of years ago—wetter and warmer, with a thicker atmosphere."
+      },
+      {
+        id: "jupiter",
+        name: "Jupiter",
+        type: "gas-giant",
+        typeDisplay: "Gas Giant",
+        distance: 5.20,
+        diameter: 139820,
+        mass: 317.8,
+        moons: 95,
+        temp: -110,
+        dayLength: "9.9 hours",
+        yearLength: "11.86 years",
+        color: "var(--color-jupiter)",
+        glow: "rgba(255, 159, 67, 0.4)",
+        hasRing: false,
+        ringType: "",
+        desc: "Jupiter is more than twice as massive than the other planets of our solar system combined. The Great Red Spot is a giant, centuries-old storm bigger than Earth."
+      },
+      {
+        id: "saturn",
+        name: "Saturn",
+        type: "gas-giant",
+        typeDisplay: "Gas Giant",
+        distance: 9.58,
+        diameter: 116460,
+        mass: 95.2,
+        moons: 146,
+        temp: -140,
+        dayLength: "10.7 hours",
+        yearLength: "29.45 years",
+        color: "var(--color-saturn)",
+        glow: "rgba(245, 205, 121, 0.4)",
+        hasRing: true,
+        ringType: "horizontal",
+        desc: "Adorned with a dazzling, complex system of icy rings, Saturn is unique. While other giant planets have rings, none are as spectacular or intricate as Saturn's."
+      },
+      {
+        id: "uranus",
+        name: "Uranus",
+        type: "ice-giant",
+        typeDisplay: "Ice Giant",
+        distance: 19.22,
+        diameter: 50724,
+        mass: 14.5,
+        moons: 28,
+        temp: -195,
+        dayLength: "17.2 hours",
+        yearLength: "84 years",
+        color: "var(--color-uranus)",
+        glow: "rgba(61, 193, 211, 0.4)",
+        hasRing: true,
+        ringType: "vertical",
+        desc: "Uranus is the seventh planet from the Sun and has the third-largest diameter. It is unique because it rotates on its side, practically rolling around the Sun."
+      },
+      {
+        id: "neptune",
+        name: "Neptune",
+        type: "ice-giant",
+        typeDisplay: "Ice Giant",
+        distance: 30.05,
+        diameter: 49244,
+        mass: 17.1,
+        moons: 16,
+        temp: -200,
+        dayLength: "16.1 hours",
+        yearLength: "164.8 years",
+        color: "var(--color-neptune)",
+        glow: "rgba(84, 160, 255, 0.4)",
+        hasRing: false,
+        ringType: "",
+        desc: "Neptune, the most distant major planet orbiting our Sun, is dark, cold, and whipped by supersonic winds. It was the first planet discovered through math calculations."
+      }
+    ];
+
+    // State Variables
+    let currentFilter = "all";
+    let searchQuery = "";
+    let sortColumn = "distance"; // Default sort
+    let sortDirection = "asc";   // Default direction
+    let selectedPlanetId = null;
+
+    // DOM Elements
+    const tableBody = document.getElementById("planetTableBody");
+    const searchInput = document.getElementById("searchInput");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const visibleCounter = document.getElementById("visibleCount");
+    const noResults = document.getElementById("noResults");
+    
+    // Sidebar DOM elements
+    const contentGrid = document.getElementById("contentGrid");
+    const detailCardPanel = document.getElementById("detailCardPanel");
+    const closeDetailBtn = document.getElementById("closeDetailBtn");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailTypeBadge = document.getElementById("detailTypeBadge");
+    const detailDesc = document.getElementById("detailDesc");
+    const detailDay = document.getElementById("detailDay");
+    const detailYear = document.getElementById("detailYear");
+    const globe3D = document.getElementById("globe3D");
+    const globeAura = document.getElementById("globeAura");
+    
+    // Comparison DOM elements
+    const compMassVal = document.getElementById("compMassVal");
+    const compMassBar = document.getElementById("compMassBar");
+    const compDiaVal = document.getElementById("compDiaVal");
+    const compDiaBar = document.getElementById("compDiaBar");
+
+    // Initialize Page
+    document.addEventListener("DOMContentLoaded", () => {
+      renderTable();
+      setupEventListeners();
+      
+      // Auto-sort indicator for initial sort
+      const defaultHeader = document.querySelector(`th[data-sort="${sortColumn}"]`);
+      if (defaultHeader) {
+        defaultHeader.classList.add(`sort-${sortDirection}`);
+      }
+    });
+
+    // Setup Event Listeners
+    function setupEventListeners() {
+      // Search interaction
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        renderTable();
+      });
+
+      // Filter pills interaction
+      filterButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          filterButtons.forEach(btn => btn.classList.remove("active"));
+          button.classList.add("active");
+          currentFilter = button.getAttribute("data-filter");
+          renderTable();
+        });
+      });
+
+      // Sorting Interaction
+      document.querySelectorAll("th.sortable").forEach(header => {
+        header.addEventListener("click", () => {
+          const column = header.getAttribute("data-sort");
+          
+          if (sortColumn === column) {
+            // Toggle direction
+            sortDirection = sortDirection === "asc" ? "desc" : "asc";
+          } else {
+            // New column, default to asc
+            sortColumn = column;
+            sortDirection = "asc";
+          }
+
+          // Update header UI sort classes
+          document.querySelectorAll("th.sortable").forEach(h => {
+            h.classList.remove("sort-asc", "sort-desc");
+          });
+          header.classList.add(`sort-${sortDirection}`);
+
+          renderTable();
+        });
+      });
+
+      // Close Details Panel
+      closeDetailBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeDetails();
+      });
+
+      // Keyboard support for closing modal (Escape key)
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDetails();
+        }
+      });
+    }
+
+    // Render Table Body
+    function renderTable() {
+      // 1. Filter dataset
+      let filteredData = planetsData.filter(planet => {
+        const matchesFilter = currentFilter === "all" || planet.type === currentFilter;
+        const matchesSearch = planet.name.toLowerCase().includes(searchQuery);
+        return matchesFilter && matchesSearch;
+      });
+
+      // 2. Sort dataset
+      filteredData.sort((a, b) => {
+        let valA = a[sortColumn];
+        let valB = b[sortColumn];
+
+        // Perform case-insensitive sorting on string attributes
+        if (typeof valA === 'string') {
+          valA = valA.toLowerCase();
+          valB = valB.toLowerCase();
+        }
+
+        if (valA < valB) return sortDirection === "asc" ? -1 : 1;
+        if (valA > valB) return sortDirection === "asc" ? 1 : -1;
+        return 0;
+      });
+
+      // 3. Render items
+      tableBody.innerHTML = "";
+      
+      if (filteredData.length === 0) {
+        noResults.style.display = "block";
+      } else {
+        noResults.style.display = "none";
+        
+        filteredData.forEach(planet => {
+          const row = document.createElement("tr");
+          row.setAttribute("data-id", planet.id);
+          if (selectedPlanetId === planet.id) {
+            row.classList.add("active-row");
+          }
+
+          // Add row click triggers details
+          row.addEventListener("click", () => {
+            selectPlanet(planet.id);
+          });
+
+          // Badge style matching
+          let badgeClass = "type-terrestrial";
+          if (planet.type === "gas-giant") badgeClass = "type-gas-giant";
+          if (planet.type === "ice-giant") badgeClass = "type-ice-giant";
+
+          row.innerHTML = `
+            <td>
+              <div class="planet-cell">
+                <span class="planet-mini-sphere ${planet.hasRing ? 'has-ring' : ''}" 
+                      style="--planet-color: ${planet.color}; --planet-glow: ${planet.glow};"></span>
+                <span>${planet.name}</span>
+              </div>
+            </td>
+            <td>
+              <span class="type-badge ${badgeClass}">${planet.typeDisplay}</span>
+            </td>
+            <td>${planet.distance.toFixed(2)}</td>
+            <td>${planet.diameter.toLocaleString()}</td>
+            <td>${planet.mass.toLocaleString()}</td>
+            <td>${planet.moons}</td>
+            <td>${planet.temp > 0 ? '+' : ''}${planet.temp}</td>
+            <td>
+              <button class="view-details-btn">Details</button>
+            </td>
+          `;
+          
+          tableBody.appendChild(row);
+        });
+      }
+
+      // Update counters
+      visibleCounter.textContent = filteredData.length;
+    }
+
+    // Select and display details
+    function selectPlanet(planetId) {
+      selectedPlanetId = planetId;
+      const planet = planetsData.find(p => p.id === planetId);
+      
+      if (!planet) return;
+
+      // Highlight row
+      document.querySelectorAll("tbody tr").forEach(row => {
+        row.classList.remove("active-row");
+        if (row.getAttribute("data-id") === planetId) {
+          row.classList.add("active-row");
+        }
+      });
+
+      // Update sidebar details
+      detailTitle.textContent = planet.name;
+      detailDesc.textContent = planet.desc;
+      
+      // Update badging
+      detailTypeBadge.textContent = planet.typeDisplay;
+      detailTypeBadge.className = "type-badge"; // reset
+      let badgeClass = "type-terrestrial";
+      if (planet.type === "gas-giant") badgeClass = "type-gas-giant";
+      if (planet.type === "ice-giant") badgeClass = "type-ice-giant";
+      detailTypeBadge.classList.add(badgeClass);
+
+      detailDay.innerHTML = `${planet.dayLength.replace(" hours", "<span>h</span>").replace(" days", "<span>d</span>")}`;
+      detailYear.innerHTML = `${planet.yearLength.replace(" days", "<span>d</span>").replace(" years", "<span>yr</span>")}`;
+
+      // Update 3D Globe element variables
+      globe3D.style.setProperty("--planet-color", planet.color);
+      globe3D.style.setProperty("--planet-glow", planet.glow);
+      globeAura.style.setProperty("--planet-glow", planet.glow);
+
+      // Rings handling
+      globe3D.className = "globe-3d"; // reset
+      if (planet.hasRing) {
+        if (planet.ringType === "vertical") {
+          globe3D.classList.add("has-vertical-ring");
+        } else {
+          globe3D.classList.add("has-ring");
+        }
+      }
+
+      // Earth Relative Math Comparators
+      // Earth stats: Mass = 1.0, Diameter = 12,742
+      const relativeMass = planet.mass;
+      const relativeDia = planet.diameter / 12742;
+
+      compMassVal.textContent = relativeMass >= 1 ? `${relativeMass.toFixed(1)}x` : `${relativeMass.toFixed(3)}x`;
+      compDiaVal.textContent = relativeDia >= 1 ? `${relativeDia.toFixed(1)}x` : `${relativeDia.toFixed(2)}x`;
+
+      // Set Bar Widths (Capped visually at 100% for readability)
+      // Logarithmic scaling for Mass since Jupiter is 317x Earth and Mercury is 0.05x
+      const massPercent = Math.min(100, Math.max(5, (Math.log10(relativeMass) + 2) * 20)); 
+      const diaPercent = Math.min(100, Math.max(5, relativeDia * 10)); // Earth is 10%, Jupiter is 100%
+
+      setTimeout(() => {
+        compMassBar.style.width = `${massPercent}%`;
+        compDiaBar.style.width = `${diaPercent}%`;
+      }, 50);
+
+      // Expand sidebar
+      contentGrid.classList.add("has-active-detail");
+      detailCardPanel.classList.add("active");
+      
+      // Smooth scroll sidebar into view on mobile
+      if (window.innerWidth <= 1024) {
+        detailCardPanel.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    // Close Details Panel
+    function closeDetails() {
+      selectedPlanetId = null;
+      document.querySelectorAll("tbody tr").forEach(row => {
+        row.classList.remove("active-row");
+      });
+      contentGrid.classList.remove("has-active-detail");
+      detailCardPanel.classList.remove("active");
+    }
+  </script>
+</body>
+</html>
